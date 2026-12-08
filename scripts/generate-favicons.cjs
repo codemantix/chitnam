@@ -34,10 +34,42 @@ async function tile(size, { rounded, pad, fill = "#d7f0e1" }) {
   return sharp(bg).composite([{ input: markPng, gravity: "center" }]).png({ compressionLevel: 9 }).toBuffer();
 }
 
+// .ico holding PNG images (supported by every current browser). Browsers
+// and crawlers request /favicon.ico even when the page names other icons.
+function ico(images) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(images.length, 4);
+  let offset = 6 + images.length * 16;
+  const entries = images.map(({ size, png }) => {
+    const entry = Buffer.alloc(16);
+    entry.writeUInt8(size >= 256 ? 0 : size, 0);
+    entry.writeUInt8(size >= 256 ? 0 : size, 1);
+    entry.writeUInt16LE(1, 4); // colour planes
+    entry.writeUInt16LE(32, 6); // bits per pixel
+    entry.writeUInt32LE(png.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    offset += png.length;
+    return entry;
+  });
+  return Buffer.concat([header, ...entries, ...images.map((image) => image.png)]);
+}
+
 if (require.main === module) (async () => {
   const fs = require("fs");
   // Browser tab icons: rounded white tile, transparent corners.
   fs.writeFileSync(`${out}/icon-32.png`, await tile(32, { rounded: true, pad: 0.06 }));
+  // Google Search shows a favicon next to results and wants a multiple of 48px.
+  fs.writeFileSync(`${out}/icon-48.png`, await tile(48, { rounded: true, pad: 0.06 }));
+  fs.writeFileSync(
+    `${out}/favicon.ico`,
+    ico([
+      { size: 16, png: await tile(16, { rounded: true, pad: 0.04 }) },
+      { size: 32, png: await tile(32, { rounded: true, pad: 0.06 }) },
+      { size: 48, png: await tile(48, { rounded: true, pad: 0.06 }) },
+    ])
+  );
   fs.writeFileSync(`${out}/icon-192.png`, await tile(192, { rounded: true, pad: 0.12 }));
   fs.writeFileSync(`${out}/icon-512.png`, await tile(512, { rounded: true, pad: 0.12 }));
   // iOS rounds home-screen icons itself and fills transparent corners with

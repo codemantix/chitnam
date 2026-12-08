@@ -27,7 +27,7 @@ export default function ContactPage({ requirePhone = false }) {
   return (
     <>
       <SEO
-        title="Contact us"
+        title="Contact our study abroad advisers in Port Harcourt"
         description="Contact Chitnam Penguins Links in Rumuigbo, Port Harcourt. Call, email or visit our office, or send a message to a study abroad adviser."
         path={ROUTES.contact}
         jsonLd={[localBusinessSchema(business), breadcrumbSchema(BREADCRUMBS)]}

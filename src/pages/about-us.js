@@ -24,7 +24,7 @@ export default function AboutPage() {
   return (
     <>
       <SEO
-        title="About us"
+        title="About our Port Harcourt study abroad consultancy"
         description="Chitnam Penguins Links is a study abroad consultancy founded in 2015 in Port Harcourt, owned and run by three partners with long experience in education placement."
         path={ROUTES.about}
         jsonLd={[organizationSchema(business), breadcrumbSchema(BREADCRUMBS)]}

@@ -10,9 +10,13 @@ export default function Document() {
       <Head>
         <meta name="theme-color" content="#ffffff" />
         {/* Rounded icons built from the logo mark by scripts/generate-favicons.cjs. */}
+        <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32" />
+        {/* Google Search uses a square icon in multiples of 48px beside results. */}
+        <link rel="icon" href="/icon-48.png" type="image/png" sizes="48x48" />
         <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
         {/* Google Search Console ownership check, only on the live site. */}
         {siteConfig.indexable && siteConfig.analytics.googleSiteVerification && (
           <meta name="google-site-verification" content={siteConfig.analytics.googleSiteVerification} />

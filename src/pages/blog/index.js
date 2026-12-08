@@ -33,7 +33,7 @@ export default function BlogPage({ posts, categories, perPage }) {
   return (
     <>
       <SEO
-        title="Study abroad blog"
+        title="Study abroad blog for Nigerian students"
         description="Practical guides for Nigerian students and parents on university admissions, student visas, scholarships and preparing to study abroad."
         path={ROUTES.blog}
         // An empty blog is thin content; keep it out of search results until the first post is live.

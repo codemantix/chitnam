@@ -136,6 +136,13 @@ const nextConfig = {
         source: "/api/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
+      // Vercel also serves the production site at *.vercel.app addresses.
+      // Keep those out of Google so only the real domain is indexed.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(?<vercelHost>.*\\.vercel\\.app)" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
 };

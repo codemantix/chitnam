@@ -20,7 +20,7 @@ export default function ServicesPage() {
   return (
     <>
       <SEO
-        title="Our services"
+        title="Study abroad services in Port Harcourt"
         description="Study abroad services from Chitnam Penguins Links in Port Harcourt: career and course counselling, university admissions, student visa guidance and pre-departure briefings."
         path={ROUTES.services}
         jsonLd={[breadcrumbSchema(BREADCRUMBS)]}

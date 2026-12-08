@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { absoluteUrl } from "@/utils/seo";
-import { DEFAULTS, socialLinksFrom } from "@/utils/settings";
+import { DEFAULTS, mapsUrl, socialLinksFrom } from "@/utils/settings";
 
 /**
  * JSON-LD builders. Pass the result to <SEO jsonLd={[...]} />.
@@ -8,7 +8,36 @@ import { DEFAULTS, socialLinksFrom } from "@/utils/settings";
  * business details from /admin/settings/).
  */
 
+function postalAddress(address) {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: [address.street, address.locality].filter(Boolean).join(", "),
+    addressLocality: address.city,
+    addressRegion: address.region,
+    addressCountry: siteConfig.address.countryCode,
+  };
+}
+
+/**
+ * WebSite schema for the homepage. Google uses `name` and `alternateName`
+ * for the site name shown above each search result.
+ */
+export function websiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteConfig.url}/#website`,
+    name: siteConfig.name,
+    alternateName: [siteConfig.legalName, "Chitnam Penguins"],
+    url: absoluteUrl("/"),
+    description: siteConfig.description,
+    inLanguage: "en-NG",
+    publisher: { "@id": `${siteConfig.url}/#organization` },
+  };
+}
+
 export function organizationSchema(business = DEFAULTS.business) {
+  const phone = business.phones?.[0]?.tel;
   return {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
@@ -16,38 +45,56 @@ export function organizationSchema(business = DEFAULTS.business) {
     name: siteConfig.legalName,
     alternateName: siteConfig.name,
     url: absoluteUrl("/"),
-    logo: absoluteUrl(siteConfig.logo.src),
+    logo: {
+      "@type": "ImageObject",
+      url: absoluteUrl(siteConfig.logo.src),
+      width: siteConfig.logo.width,
+      height: siteConfig.logo.height,
+    },
+    image: absoluteUrl(siteConfig.defaultOgImage.src),
+    description: siteConfig.description,
     foundingDate: String(siteConfig.foundingYear),
     email: business.email,
+    ...(phone && { telephone: phone }),
+    address: postalAddress(business.address),
+    ...(phone && {
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer service",
+        telephone: phone,
+        email: business.email,
+        areaServed: "NG",
+        availableLanguage: ["English"],
+      },
+    }),
     sameAs: socialLinksFrom(business.social).map((link) => link.href),
   };
 }
 
 /**
  * LocalBusiness for the Port Harcourt office (local search).
- * Opening hours are omitted until the client confirms them.
+ * Opening hours are omitted: staff enter them as free text in settings,
+ * which can't be turned into reliable structured hours.
  */
 export function localBusinessSchema(business = DEFAULTS.business) {
-  const { address } = business;
-  const contact = business;
   return {
     "@context": "https://schema.org",
     "@type": ["LocalBusiness", "EducationalOrganization"],
     "@id": `${siteConfig.url}/#office`,
     name: siteConfig.legalName,
+    description: siteConfig.description,
     url: absoluteUrl("/"),
     image: absoluteUrl(siteConfig.defaultOgImage.src),
     logo: absoluteUrl(siteConfig.logo.src),
-    email: contact.email,
-    telephone: contact.phones[0]?.tel,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: address.street,
-      addressLocality: address.city,
-      addressRegion: address.region,
-      addressCountry: siteConfig.address.countryCode,
-    },
-    areaServed: { "@type": "Country", name: "Nigeria" },
+    email: business.email,
+    telephone: business.phones?.[0]?.tel,
+    address: postalAddress(business.address),
+    hasMap: mapsUrl(business.address),
+    areaServed: [
+      { "@type": "City", name: "Port Harcourt" },
+      { "@type": "Country", name: "Nigeria" },
+    ],
+    knowsAbout: ["Study abroad", "University admissions", "Student visas", "Career counselling", "Pre-departure preparation"],
     parentOrganization: { "@id": `${siteConfig.url}/#organization` },
   };
 }

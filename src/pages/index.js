@@ -14,7 +14,7 @@ import { partnerGroups } from "@/data/partners";
 import { services } from "@/data/services";
 import { testimonials } from "@/data/testimonials";
 import { getPublishedPosts } from "@/services/posts";
-import { faqSchema, organizationSchema } from "@/utils/schema";
+import { faqSchema, localBusinessSchema, organizationSchema, websiteSchema } from "@/utils/schema";
 import { withSiteSettings } from "@/lib/withSiteSettings";
 import { useBusiness } from "@/hooks/useBusiness";
 
@@ -39,7 +39,7 @@ export default function HomePage({ latestPosts }) {
         title="Study abroad consultants in Port Harcourt"
         description="Chitnam Penguins Links helps Nigerian students with course counselling, university admissions, student visa applications and pre-departure preparation. Based in Port Harcourt since 2015."
         path="/"
-        jsonLd={[organizationSchema(business), faqSchema(homeFaqs)]}
+        jsonLd={[websiteSchema(), organizationSchema(business), localBusinessSchema(business), faqSchema(homeFaqs)]}
       />
       <HeroSection slides={heroSlides} />
       <ServicesSection services={services} />

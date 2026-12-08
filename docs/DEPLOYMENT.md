@@ -387,3 +387,79 @@ is saved.
 Enquiry housekeeping (auto-close and deletion) runs when staff open the
 dashboard or the enquiries list, so no scheduled job is needed. It never
 deletes anything unless an admin has chosen a retention period.
+
+## 11. Google Search Console
+
+### What the site already does
+
+- `/sitemap.xml` lists every public page and published post, with `lastmod`
+  for the homepage, the blog and each post. It updates within an hour of a
+  post being published.
+- `/robots.txt` allows everything except `/admin/`, `/api/` and `/dev/`, and
+  points to the sitemap. Non-production deployments block all crawling.
+- Every page has a unique title and description, a canonical URL, Open Graph
+  and X tags, and one `<h1>`.
+- Structured data: WebSite, Organization and LocalBusiness on the homepage;
+  Service and FAQ on service pages; BlogPosting on posts; breadcrumbs
+  everywhere else.
+- `*.vercel.app` addresses send `X-Robots-Tag: noindex`, so only the real
+  domain is indexed.
+- Favicons: `/favicon.ico`, a 48px icon (Google shows it beside results) and
+  `/site.webmanifest`.
+
+### 1. `www` (optional)
+
+The site uses `chitnampenguinslink.com.ng` without `www`, and that is the
+only address in the sitemap and canonical links. A `www` address isn't
+needed for Search Console.
+
+Note: in December 2026 `www.chitnampenguinslink.com.ng` still resolved in DNS
+(probably a wildcard or leftover record) and showed a certificate error. If
+anyone might type `www`, either remove that DNS record, or add the `www`
+domain in Vercel → Settings → Domains with **Redirect to
+chitnampenguinslink.com.ng (308)**.
+
+### 2. Verify ownership (Domain property, recommended)
+
+1. Go to https://search.google.com/search-console → Add property →
+   **Domain** → `chitnampenguinslink.com.ng`.
+2. Google shows a `TXT` record (`google-site-verification=…`). Add it at the
+   DNS provider for the domain (wherever the A/CNAME records for Vercel were
+   set), host `@`.
+3. Click Verify. DNS can take a few minutes to a few hours.
+
+A Domain property covers `https`, `http`, `www` and every subdomain at once.
+
+Alternative (URL-prefix property): choose the **HTML tag** method, copy only
+the `content="…"` value, set it as `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` in
+Vercel (Production) and redeploy. The tag is only output on the live site.
+
+### 3. Submit the sitemap
+
+Search Console → Sitemaps → enter `sitemap.xml` → Submit. Status should be
+"Success" with the number of discovered pages.
+
+### 4. Request indexing for key pages
+
+URL Inspection → paste the URL → Request indexing, for the homepage, each
+service page, `/about-us/`, `/contact-us/` and new blog posts. Limited to
+about 10 a day; the sitemap covers the rest.
+
+### 5. Check it over the following weeks
+
+- **Pages**: indexed vs not indexed. "Page with redirect" for old WordPress
+  URLs is expected (they 301 to new pages).
+- **Enhancements**: FAQ, breadcrumbs and Organization should show as valid.
+- **Core Web Vitals** fill in once there is enough real traffic.
+- Test structured data any time at https://search.google.com/test/rich-results.
+
+### Beyond this site
+
+- **Google Business Profile** (business.google.com) for the Port Harcourt
+  office matters most for local searches ("study abroad agency Port
+  Harcourt"). Use exactly the same name, address and phone as the website.
+- **Bing Webmaster Tools** can import the Search Console property in one
+  click.
+- Ranking comes over weeks and months from regular, useful blog posts and
+  links from other sites (partner universities, directories, social
+  profiles).

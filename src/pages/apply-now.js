@@ -41,7 +41,7 @@ export default function ApplyPage() {
   return (
     <>
       <SEO
-        title="Apply now"
+        title="Apply to study abroad: start your application"
         description="Start your study abroad application with Chitnam Penguins Links. Tell us what and where you want to study and an adviser in Port Harcourt will get in touch."
         path={ROUTES.apply}
         jsonLd={[breadcrumbSchema(BREADCRUMBS)]}
